@@ -25,10 +25,9 @@ public class Host
 
     private async Task updateHandler(ITelegramBotClient client, Update update, CancellationToken token)
     {
-        string dataDir = Environment.GetEnvironmentVariable("DATA_DIR=/data") ?? AppContext.BaseDirectory;
+        string dataDir = Environment.GetEnvironmentVariable("DATA_DIR") ?? AppContext.BaseDirectory;
         Directory.CreateDirectory(dataDir);
 
-        string playersFile = Path.Combine(dataDir, "players.json");
         string logsFile = Path.Combine(dataDir, "logs.json");
 
         string Name = $"{update.Message?.Chat.FirstName} {update.Message?.Chat.LastName}";
