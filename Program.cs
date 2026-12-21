@@ -11,7 +11,7 @@ Host _bot = new Host(token);
 Random random = new Random(DateTime.UtcNow.Millisecond);
 string todayDate = DateTime.Now.ToString("dd.MM.yyyy");
 
-string dataDir = Environment.GetEnvironmentVariable("DATA_DIR") ?? AppContext.BaseDirectory;
+string dataDir = Environment.GetEnvironmentVariable("DATA_DIR=/data") ?? AppContext.BaseDirectory;
 Directory.CreateDirectory(dataDir);
 
 string playersFile = Path.Combine(dataDir, "players.json");

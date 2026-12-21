@@ -25,6 +25,12 @@ public class Host
 
     private async Task updateHandler(ITelegramBotClient client, Update update, CancellationToken token)
     {
+        string dataDir = Environment.GetEnvironmentVariable("DATA_DIR=/data") ?? AppContext.BaseDirectory;
+        Directory.CreateDirectory(dataDir);
+
+        string playersFile = Path.Combine(dataDir, "players.json");
+        string logsFile = Path.Combine(dataDir, "logs.json");
+
         string Name = $"{update.Message?.Chat.FirstName} {update.Message?.Chat.LastName}";
         var chat = update.Message?.Chat;
         string user = update.Message?.Chat.Username ?? "юзернейма нету";
@@ -39,7 +45,7 @@ public class Host
                     $"[LOGS] Чат отправки (username): @{user}\n" +
                     $"[LOGS] Чат отправки (название): {Name}\n" +
                     $"[LOGS] Содержание сообщения/id стикера: {update.Message?.Text ?? update.Message?.Sticker?.FileId ?? "Фото/видео"}";
-        await File.AppendAllTextAsync("logs.json", logs + Environment.NewLine + Environment.NewLine);
+        await File.AppendAllTextAsync(logsFile, logs + Environment.NewLine + Environment.NewLine);
 
         OnMessage?.Invoke(client, update);
         await Task.CompletedTask;
