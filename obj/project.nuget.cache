@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "dgSpecHash": "1Cyd2xda5N8=",
+  "success": true,
+  "projectFilePath": "C:\\fanbot\\TelegramBot.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.0\\microsoft.extensions.dependencyinjection.abstractions.8.0.0.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.extensions.options\\8.0.0\\microsoft.extensions.options.8.0.0.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.extensions.primitives\\8.0.0\\microsoft.extensions.primitives.8.0.0.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\system.text.json\\8.0.5\\system.text.json.8.0.5.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\telegram.bot\\22.10.3\\telegram.bot.22.10.3.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.22\\microsoft.netcore.app.ref.9.0.22.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.22\\microsoft.windowsdesktop.app.ref.9.0.22.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.22\\microsoft.aspnetcore.app.ref.9.0.22.nupkg.sha512",
+    "C:\\Users\\ddreshka.SMALYK\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\9.0.22\\microsoft.netcore.app.host.win-x64.9.0.22.nupkg.sha512"
+  ],
+  "logs": []
+}
