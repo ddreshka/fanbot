@@ -46,7 +46,7 @@ void SavePlayers(List<Player> list)
 }
 
 _bot.Start();
-_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store;
+_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store + logs;
 
 await Task.Delay(Timeout.Infinite);
 
@@ -426,9 +426,9 @@ async void menuRuletok (ITelegramBotClient client, Update update)
     {
         var inlineKeyboard = new InlineKeyboardMarkup(
         [[
-            InlineKeyboardButton.WithCallbackData("Звездная рулетка", "menu_rul1"),
-            InlineKeyboardButton.WithCallbackData("Особая рулетка", "menu_rul2"),
-            InlineKeyboardButton.WithCallbackData("Рулетка gym", "menu_rul3"),
+            InlineKeyboardButton.WithCallbackData("Первая рулетка", "menu_rul1"),
+            InlineKeyboardButton.WithCallbackData("Вторая рулетка", "menu_rul2"),
+            InlineKeyboardButton.WithCallbackData("Третья рулетка", "menu_rul3"),
         ],
         [
             InlineKeyboardButton.WithUrl("Связь с разработчику (VK)", "https://vk.com/id890704752"),
@@ -438,62 +438,31 @@ async void menuRuletok (ITelegramBotClient client, Update update)
         ]]);
         await client.SendMessage(update.Message.Chat.Id, "Меню рулеток:",replyMarkup: inlineKeyboard);
     }
-
-    else if (update.Message?.Text == "/start rul1sp")
-    {
-        var inlineKeyboard = new InlineKeyboardMarkup(
-        [[
-            InlineKeyboardButton.WithUrl("Крутить рулетку", url: "https://t.me/dotnetrun_free_bot?start=rul1"),
-            InlineKeyboardButton.WithUrl("Открыть список призов", url: "https://t.me/dotnetrun_free_bot?start=rul1priz"),
-        ]]);
-        await client.SendMessage(update.Message.Chat.Id, "Выберите категорию вашего запроса:", replyMarkup: inlineKeyboard);
-    }
-
-    else if (update.Message?.Text == "/start rul2sp")
-    {
-        var inlineKeyboard = new InlineKeyboardMarkup(
-        [[
-            InlineKeyboardButton.WithUrl("Крутить рулетку", url: "https://t.me/dotnetrun_free_bot?start=rul2"),
-            InlineKeyboardButton.WithUrl("Открыть список призов", url: "https://t.me/dotnetrun_free_bot?start=rul2priz"),
-        ]]);
-        await client.SendMessage(chatId: update.Message.Chat.Id, "Выберите категорию вашего запроса:", replyMarkup: inlineKeyboard);
-    }
-
-    else if (update.Message?.Text == "/start rul3sp")
-    {
-        var inlineKeyboard = new InlineKeyboardMarkup(
-        [[
-            InlineKeyboardButton.WithUrl("Крутить рулетку", url: "https://t.me/dotnetrun_free_bot?start=rul3"),
-            InlineKeyboardButton.WithUrl("Открыть список призов", url: "https://t.me/dotnetrun_free_bot?start=rul3priz"),
-        ]]); 
-        await client.SendMessage(update.Message.Chat.Id, "Выберите категорию вашего запроса:", replyMarkup: inlineKeyboard);
-    }
 }
 async void store (ITelegramBotClient client, Update update)
 {
+    var callback = update.CallbackQuery;
+    long chatId = callback!.Message!.Chat.Id;
+    long userId = callback.From.Id;
+    string data = callback.Data ?? "";
     if (update.Message?.Text == "/store" || update.Message?.Text == "/store@dotnetrun_free_bot")
     {
         var inlineKeyboard = new InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton.WithCallbackData("Звездная рулетка", "buy_rul1"),
+                InlineKeyboardButton.WithCallbackData("Первая рулетка (100 монет)", "buy_rul1"),
             ],
             [
-                InlineKeyboardButton.WithCallbackData("Особая рулетка", "buy_rul2"),
+                InlineKeyboardButton.WithCallbackData("Вторая рулетка (300 монет)", "buy_rul2"),
             ],
             [
-                InlineKeyboardButton.WithCallbackData("Особая рулетка", "buy_rul3"),
+                InlineKeyboardButton.WithCallbackData("Третья рулетка (500 монет)", "buy_rul3"),
             ]
         ]);
-        await client.SendMessage(update.Message.Chat.Id, "Привет друг! Ты попал в раздел покупок. Доступные товары на данный момент:", replyMarkup: inlineKeyboard);
+        await client.SendMessage(update.Message.Chat.Id, $"Привет друг! Ты попал в раздел покупок. Твой текущий баланс: {balance}. Доступные товары на данный момент:", replyMarkup: inlineKeyboard);
     }
 
     if (update.CallbackQuery == null) return;
-
-    var callback = update.CallbackQuery;
-    long chatId = callback.Message!.Chat.Id;
-    long userId = callback.From.Id;
-    string data = callback.Data ?? "";
     if (data.StartsWith("buy_"))
     {
         int index = players.FindIndex(p => p.id == userId);
@@ -532,6 +501,32 @@ async void store (ITelegramBotClient client, Update update)
         await client.SendMessage(chatId,$"Успешная покупка! @{player.username}");
     }
 }
+async void logs(ITelegramBotClient client, Update update)
+{
+    if (update.Message?.Text == "/logs" || update.Message?.Text == "/logs@dotnetrun_free_bot")
+    {
+        long userId = Convert.ToInt64(update.Message.From?.Id);
+        if (!admins.Contains(userId))
+        {
+            await client.SendMessage(update.Message.Chat.Id, "У вас нет прав администратора.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+            return;
+        }
+
+        if (!File.Exists(logsFile))
+        {
+            await client.SendMessage(update.Message.Chat.Id, "Файл logs.json не найден.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+            return;
+        }
+
+        await using var stream = File.OpenRead(logsFile);
+        await client.SendDocument(
+            chatId: update.Message.Chat.Id,
+            document: InputFile.FromStream(stream, "logs.json"),
+            caption: $"logs.json ({new FileInfo(logsFile).Length} байт)",
+            replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+    }
+}
+
 public struct Player
 {
     public long id;
