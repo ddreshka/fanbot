@@ -441,12 +441,12 @@ async void menuRuletok (ITelegramBotClient client, Update update)
 }
 async void store (ITelegramBotClient client, Update update)
 {
-    var callback = update.CallbackQuery;
-    long chatId = callback!.Message!.Chat.Id;
-    long userId = callback.From.Id;
-    string data = callback.Data ?? "";
     if (update.Message?.Text == "/store" || update.Message?.Text == "/store@dotnetrun_free_bot")
     {
+        long userId = update.Message.From?.Id ?? 0;
+        Player currentPlayer = players.FirstOrDefault(p => p.id == userId);
+        int bal = currentPlayer.coins;
+
         var inlineKeyboard = new InlineKeyboardMarkup(
         [
             [
@@ -459,48 +459,56 @@ async void store (ITelegramBotClient client, Update update)
                 InlineKeyboardButton.WithCallbackData("Третья рулетка (500 монет)", "buy_rul3"),
             ]
         ]);
-        await client.SendMessage(update.Message.Chat.Id, $"Привет друг! Ты попал в раздел покупок. Твой текущий баланс: {balance}. Доступные товары на данный момент:", replyMarkup: inlineKeyboard);
+
+        await client.SendMessage(update.Message.Chat.Id, $"Привет, друг! Ты попал в раздел покупок. Твой текущий баланс: {bal}. Доступные товары на данный момент:", replyMarkup: inlineKeyboard);
     }
 
-    if (update.CallbackQuery == null) return;
-    if (data.StartsWith("buy_"))
+    var callback = update.CallbackQuery;
+    if (callback?.Data == null) return;
+
+    string data = callback.Data;
+    if (!data.StartsWith("buy_")) return;
+
+    long chatId = callback.Message?.Chat.Id ?? 0;
+    long userIdCb = callback.From.Id;
+    if (chatId == 0) return;
+
+    int index = players.FindIndex(p => p.id == userIdCb);
+    if (index == -1)
     {
-        int index = players.FindIndex(p => p.id == userId);
-        if (index == -1)
-        {
-            await client.SendMessage(chatId, "Сначала напишите любое сообщение в чат, чтобы зарегистрироваться.");
-            return;
-        }
-
-        Player player = players[index];
-
-        bool BuyCase(int price, ref int playerCase)
-        {
-            if (player.coins < price) return false;
-
-            player.coins -= price;
-            playerCase++;
-            return true;
-        }
-        bool hasCoins = data switch
-        {
-            "buy_rul1" => BuyCase(100, ref player.case1),
-            "buy_rul2" => BuyCase(300, ref player.case2),
-            "buy_rul3" => BuyCase(500, ref player.case3),
-            _ => false
-        };
-
-        if (!hasCoins)
-        {
-            await client.SendMessage(chatId, $"❗️ERROR❗️ @{player.username} Недостаточно денег. Иди соси бомжам.");
-            return;
-        }
-
-        players[index] = player;
-        SavePlayers(players);
-        await client.SendMessage(chatId,$"Успешная покупка! @{player.username}");
+        await client.SendMessage(chatId, "Сначала напиши любое сообщение в чат, чтобы зарегистрироваться.");
+        return;
     }
+
+    Player player = players[index];
+
+    bool BuyCase(int price, ref int playerCase)
+    {
+        if (player.coins < price) return false;
+        player.coins -= price;
+        playerCase++;
+        return true;
+    }
+
+    bool hasCoins = data switch
+    {
+        "buy_rul1" => BuyCase(100, ref player.case1),
+        "buy_rul2" => BuyCase(300, ref player.case2),
+        "buy_rul3" => BuyCase(500, ref player.case3),
+        _ => false
+    };
+
+    if (!hasCoins)
+    {
+        await client.SendMessage(chatId, $"Недостаточно монет, @{player.username}. Иди соси бомжам.");
+        return;
+    }
+
+    players[index] = player;
+    SavePlayers(players);
+    await client.SendMessage(chatId, $"Успешная покупка! @{player.username}");
 }
+
 async void logs(ITelegramBotClient client, Update update)
 {
     if (update.Message?.Text == "/logs" || update.Message?.Text == "/logs@dotnetrun_free_bot")
