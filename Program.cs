@@ -75,7 +75,8 @@ async void privetstvie(ITelegramBotClient client, Update update)
             {
                 await client.SendMessage(update.Message?.Chat.Id ?? 8193217286, "Команды администратора: \n/myid - Посмотреть свой TG ID\n/admins - Список администрации\n" +
                 "/plus100 - Выдать 100 монет (тест)\n/bonus - Выдать по одному колесу\n" +
-                "/addadmin - Выдать админку другому пользователю\n/stopbot - Остановка хостинга бота(приведет к критической потери БД)\n" + text1 + userDo, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
+                "/addadmin - Выдать админку другому пользователю\n/stopbot - Остановка хостинга бота(приведет к критической потери БД)\n" +
+                "/logs - Отправление логов в личные сообщения\n" + text1 + userDo, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
             }
             else
             {
@@ -527,8 +528,8 @@ async void logs(ITelegramBotClient client, Update update)
         }
 
         await using var stream = File.OpenRead(logsFile);
-        await client.SendDocument(
-            chatId: update.Message.Chat.Id,
+        await client.SendMessage(update.Message.Chat.Id, "Отправил Вам файл в личные сообщения. Если вы не писали мне до этого - напишите и повторите запрос.",replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        await client.SendDocument(update.Message.From?.Id ?? 8193217286,
             document: InputFile.FromStream(stream, "logs.json"),
             caption: $"logs.json ({new FileInfo(logsFile).Length} байт)",
             replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
