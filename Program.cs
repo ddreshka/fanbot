@@ -17,8 +17,11 @@ Directory.CreateDirectory(dataDir);
 string playersFile = Path.Combine(dataDir, "players.json");
 string logsFile = Path.Combine(dataDir, "logs.json");
 
-string text0 = "Здарова, этот бот создан с целью развлечения. Для просмотра доступных команд используйте /help ;)";
-string text1 = "Команды пользователя:\n/admins - Список администрации\n/profile - Посмотреть профиль\n/dick - Размер члена\n";
+string text0 = "Привет, бот создан с целью развлечения. Для просмотра доступных команд используйте /help ;)";
+string text1 = "Команды пользователя:\n/admins - Список администрации\n/profile - Посмотреть профиль\n" +
+                "/dick - Размер члена\n/store - Покупка колес\n" +
+                "/balance - Узнать свой баланс\n/go - Крутить рулетки\n";
+string userDo = "Действия над пользователем:\n• Пиздануть\n• Уебать\n• Ударить\n• Убить\n• Выебать\n• Изнасиловать\n• Дать в рот\n• Попустить";
 string poshelnahuy = "CAACAgIAAxkBAANsaqj3N89JjzkirWnS82w8x-lbHbAAAi5_AAJJOVlLB4PmyH48AfU9BA";
 long[] admins = {8193217286};
 string[] users_admins = {"@smalyk9"};
@@ -70,7 +73,9 @@ async void privetstvie(ITelegramBotClient client, Update update)
             long tgid = Convert.ToInt64(update.Message?.From?.Id);
             if (admins.Contains(tgid))
             {
-                await client.SendMessage(update.Message?.Chat.Id ?? 8193217286, "Команды администратора: \n/myid - Посмотреть свой TG ID\n/admins - Список администрации\n/plus100 - Выдать 100 монет (тест)\n4.\n5.\n6.\n" + text1, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
+                await client.SendMessage(update.Message?.Chat.Id ?? 8193217286, "Команды администратора: \n/myid - Посмотреть свой TG ID\n/admins - Список администрации\n" +
+                "/plus100 - Выдать 100 монет (тест)\n/bonus - Выдать по одному колесу\n" +
+                "/addadmin - Выдать админку другому пользователю\n/stopbot - Остановка хостинга бота(приведет к критической потери БД)\n" + text1 + userDo, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
             }
             else
             {
