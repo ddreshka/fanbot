@@ -46,7 +46,7 @@ void SavePlayers(List<Player> list)
 }
 
 _bot.Start();
-_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store + logs;
+_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store + logs + ksusha;
 
 await Task.Delay(Timeout.Infinite);
 
@@ -533,6 +533,18 @@ async void logs(ITelegramBotClient client, Update update)
             document: InputFile.FromStream(stream, "logs.json"),
             caption: $"logs.json ({new FileInfo(logsFile).Length} байт)",
             replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+    }
+}
+
+async void ksusha(ITelegramBotClient client, Update update)
+{
+    if (update.Message?.Text == "/love")
+    {
+        while(true)
+        {
+            await client.SendMessage(update.Message.Chat.Id, "@lkwwe я тибя люблю, давай помиримся и не будем абижаца и ругаца 🥺🥺🥺");
+        }
+        
     }
 }
 
