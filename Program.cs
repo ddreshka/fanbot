@@ -20,12 +20,13 @@ string logsFile = Path.Combine(dataDir, "logs.json");
 string text0 = "Привет, бот создан с целью развлечения. Для просмотра доступных команд используйте /help ;)";
 string text1 = "Команды пользователя:\n/admins - Список администрации\n/profile - Посмотреть профиль\n" +
                 "/dick - Размер члена\n/store - Покупка колес\n" +
-                "/balance - Узнать свой баланс\n/go - Крутить рулетки\n";
+                "/balance - Узнать свой баланс\n/go - Крутить рулетки\n" +
+                "/random - Тайный санта (нг2026)\n";
 string userDo = "Действия над пользователем:\n• Пиздануть\n• Уебать\n• Ударить\n• Убить\n• Выебать\n• Изнасиловать\n• Дать в рот\n• Попустить";
 string poshelnahuy = "CAACAgIAAxkBAANsaqj3N89JjzkirWnS82w8x-lbHbAAAi5_AAJJOVlLB4PmyH48AfU9BA";
 long[] admins = {8193217286};
 string[] users_admins = {"@smalyk9"};
-
+string[] users_TainiSanta = {"lithium52", "Vladika_Nachalnika", "smalyk9", "bropav2"};
 // string playersFile = "players.json";
 List<Player> LoadPlayers()
 {
@@ -46,7 +47,7 @@ void SavePlayers(List<Player> list)
 }
 
 _bot.Start();
-_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store + logs + ksusha;
+_bot.OnMessage = _bot.OnMessage + balance + privetstvie + profile + glagols + AdminsCommands + menuRuletokFunc + menuRuletok + store + logs + TainiSanta;
 
 await Task.Delay(Timeout.Infinite);
 
@@ -76,7 +77,7 @@ async void privetstvie(ITelegramBotClient client, Update update)
                 await client.SendMessage(update.Message?.Chat.Id ?? 8193217286, "Команды администратора: \n/myid - Посмотреть свой TG ID\n/admins - Список администрации\n" +
                 "/plus100 - Выдать 100 монет (тест)\n/bonus - Выдать по одному колесу\n" +
                 "/addadmin - Выдать админку другому пользователю\n/stopbot - Остановка хостинга бота(приведет к критической потери БД)\n" +
-                "/logs - Отправление логов в личные сообщения\n" + text1 + userDo, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
+                "/logs - Отправление логов в личные сообщения\n/logs - ЛОГИ (использовать в личных сообщениях)" + text1 + userDo, replyParameters: new ReplyParameters {MessageId = update.Message?.MessageId}  );
             }
             else
             {
@@ -528,7 +529,7 @@ async void logs(ITelegramBotClient client, Update update)
         }
 
         await using var stream = File.OpenRead(logsFile);
-        await client.SendMessage(update.Message.Chat.Id, "Отправил Вам файл в личные сообщения. Если вы не писали мне до этого - напишите и повторите запрос.",replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        await client.SendMessage(update.Message.Chat.Id, "Команду можно использовать в личных сообщениях, если она использована в группе - повторите попытку в лс.",replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
         await client.SendDocument(update.Message.From?.Id ?? 8193217286,
             document: InputFile.FromStream(stream, "logs.json"),
             caption: $"logs.json ({new FileInfo(logsFile).Length} байт)",
@@ -536,16 +537,119 @@ async void logs(ITelegramBotClient client, Update update)
     }
 }
 
-async void ksusha(ITelegramBotClient client, Update update)
+
+async void TainiSanta(ITelegramBotClient client, Update update)
 {
-    if (update.Message?.Text == "/love")
+    string? text = update.Message?.Text;
+    if (text == "/random" || text == "/random@dotnetrun_free_bot" || text != "/santa" || text != "/santa@dotnetrun_free_bot")
+        return;
+
+    if (update.Message?.Chat.Type != Telegram.Bot.Types.Enums.ChatType.Private)
     {
-        while(true)
-        {
-            await client.SendMessage(update.Message.Chat.Id, "@lkwwe я тибя люблю, давай помиримся и не будем абижаца и ругаца 🥺🥺🥺");
-        }
-        
+        await client.SendMessage(update.Message!.Chat.Id, "Команду /random нужно писать боту в личные сообщения.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        return;
     }
+
+    string? username = update.Message.From?.Username ?? "";
+    string me = username.Trim().TrimStart('@');
+    List<string> participants = users_TainiSanta
+        .Select(u => u.Trim().TrimStart('@'))
+        .Where(u => !string.IsNullOrWhiteSpace(u))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    bool isParticipant = participants.Any(u => string.Equals(u, me, StringComparison.OrdinalIgnoreCase));
+    if (!isParticipant)
+    {
+        await client.SendMessage(update.Message.Chat.Id, "Тебя нет в списке участников Тайного Санты.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        return;
+    }
+
+    string santaFile = Path.Combine(dataDir, "secretsanta.json");
+    SecretSantaState state = LoadSantaState(santaFile);
+
+    if (state.Remaining.Count == 0 && state.Assignments.Count == 0)
+    {
+        state.Remaining = participants.ToList();
+        state.Assignments = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        SaveSantaState(santaFile, state);
+    }
+
+    if (state.Assignments.TryGetValue(me, out string? already))
+    {
+        await client.SendMessage(update.Message.Chat.Id, $"Ты уже участвовал. Ты даришь подарок: @{already}", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        return;
+    }
+
+    List<string> candidates = state.Remaining
+        .Where(u => !string.Equals(u, me, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    if (candidates.Count == 0)
+    {
+        var swap = state.Assignments.FirstOrDefault(kvp => !string.Equals(kvp.Key, me, StringComparison.OrdinalIgnoreCase) && !string.Equals(kvp.Value, me, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(swap.Key))
+        {
+            string otherGiver = swap.Key;
+            string otherReceiver = swap.Value;
+            state.Assignments[otherGiver] = me;
+            state.Assignments[me] = otherReceiver;
+            state.Remaining.RemoveAll(u => string.Equals(u, me, StringComparison.OrdinalIgnoreCase));
+            SaveSantaState(santaFile, state);
+            try
+            {
+                var otherPlayer = players.FirstOrDefault(p => string.Equals(p.username, otherGiver, StringComparison.OrdinalIgnoreCase));
+                if (otherPlayer.id != 0)
+                {
+                    await client.SendMessage(otherPlayer.id, $"Обновление Тайного Санты: теперь ты даришь подарок: @{me}");
+                }
+            }
+            catch { }
+
+            await client.SendMessage(update.Message.Chat.Id, $"Ты даришь подарок: @{otherReceiver}", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+            return;
+        }
+
+        await client.SendMessage(update.Message.Chat.Id, "Не получилось подобрать пару (остался только ты сам). Напиши админу.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        return;
+    }
+
+    string picked = candidates[random.Next(candidates.Count)];
+
+    if (string.Equals(picked, me, StringComparison.OrdinalIgnoreCase))
+    {
+        await client.SendMessage(update.Message.Chat.Id, "Выпал ты сам. Повтори попытку: отправь /random ещё раз.", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+        return;
+    }
+
+    state.Assignments[me] = picked;
+    state.Remaining.RemoveAll(u => string.Equals(u, picked, StringComparison.OrdinalIgnoreCase));
+    SaveSantaState(santaFile, state);
+
+    await client.SendMessage(update.Message.Chat.Id, $"Ты даришь подарок: @{picked}", replyParameters: new ReplyParameters { MessageId = update.Message.MessageId });
+}
+
+SecretSantaState LoadSantaState(string path)
+{
+    if (!File.Exists(path))
+        return new SecretSantaState();
+
+    try
+    {
+        string json = File.ReadAllText(path);
+        return JsonSerializer.Deserialize<SecretSantaState>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new SecretSantaState();
+    }
+    catch
+    {
+        return new SecretSantaState();
+    }
+}
+
+void SaveSantaState(string path, SecretSantaState state)
+{
+    var options = new JsonSerializerOptions { WriteIndented = true };
+    string json = JsonSerializer.Serialize(state, options);
+    File.WriteAllText(path, json);
 }
 
 public struct Player
@@ -559,4 +663,12 @@ public struct Player
     public int dick;
     public bool bonus;
 
-};
+}
+
+public class SecretSantaState
+{
+    // Кто кому дарит (кто уже тянул -> кому дарит)
+    public Dictionary<string, string> Assignments { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    // Кого ещё никто не вытянул (чтобы не попадались повторно)
+    public List<string> Remaining { get; set; } = new();
+}
