@@ -541,7 +541,7 @@ async void logs(ITelegramBotClient client, Update update)
 async void TainiSanta(ITelegramBotClient client, Update update)
 {
     string? text = update.Message?.Text;
-    if (text == "/random" || text == "/random@dotnetrun_free_bot" || text != "/santa" || text != "/santa@dotnetrun_free_bot")
+    if (text == "/random" || text == "/random@dotnetrun_free_bot")
     {
 
     if (update.Message?.Chat.Type != Telegram.Bot.Types.Enums.ChatType.Private)
